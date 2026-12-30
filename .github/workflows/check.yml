@@ -38,9 +38,9 @@ jobs:
         run: mise run ci:package
       - name: "Build | Page"
         run: mise run build
-      - name: "Setup | Chromium of Playwright"
-        run: mise exec -- npx playwright install chromium --only-shell
-      - name: "Test | Page in the browser"
+      - name: "Setup | Browsers of Playwright"
+        run: mise exec -- npx playwright install --with-deps --only-shell chromium firefox webkit
+      - name: "Test | Pages in the browsers"
         run: mise run ci:browser-tests
       - name: "Test | Installation"
         run: mise run ci:installation

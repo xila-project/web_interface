@@ -44,7 +44,7 @@ run = [
 ]
 
 [tasks."ci:browser-tests"]
-description = "Test the built pages in Chromium. XILA_CHROMIUM_PATH selects an installed browser"
+description = "Test the built pages in Chromium, Firefox and WebKit. XILA_CHROMIUM_PATH selects an installed Chromium"
 run = "npm run test:browser"
 
 [tasks."ci:installation"]

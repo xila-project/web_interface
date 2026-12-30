@@ -47,7 +47,7 @@ This code runs in the browser of the user. It uses no RAM and no flash memory of
 ## Limits
 
 - The board manager becomes larger. Its page had 51 KB. Its conversion to React without a component library had 112.5 KB, and a trial conversion to this package has 193 KB. The size is a goal and not a limit.
-- The measurements used Chromium. Firefox, Safari, a screen reader and a real telephone were not tested.
+- The measurements used Chromium. The tests of this repository also use Firefox and WebKit. A screen reader and a real telephone were not tested.
 - The open list of the select is outside the landmarks of the page. The test of the open select does not use the rule `region` of axe.
 - The open list has no accessible name. Base UI accepts one on its list, but the file of shadcn/ui passes no property to it. The button that opens the list has the name.
 - A wide table scrolls in its container, and the file of shadcn/ui passes no property to it. axe reports a fault if the table has no link and no button, because a user of the keyboard cannot scroll it in each browser.
