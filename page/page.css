@@ -84,7 +84,8 @@ main > section {
   width: 100%;
 }
 
-.stack > * {
+/* The table is wider by the space around it. */
+.stack > :not([data-slot="table-container"]) {
   max-width: 100%;
 }
 

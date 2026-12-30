@@ -75,6 +75,23 @@ const APPLICATIONS = [
   { name: "Calculator", version: "0.1.0", size: "148 KiB" },
   { name: "Weather", version: "0.2.1", size: "312 KiB" },
 ];
+const FILES = [
+  [
+    "calculator.wasm",
+    "/system/applications/calculator",
+    "2026-12-28",
+    "148 KiB",
+  ],
+  ["weather.wasm", "/system/applications/weather", "2026-12-29", "312 KiB"],
+];
+const VIEWS = [
+  "Overview",
+  "Applications",
+  "Files",
+  "Network",
+  "Accounts",
+  "Firmware",
+];
 const BOARDS = ["WT32-SC01", "WT32-SC01 Plus", "Arduino Nano 33 BLE"];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -218,6 +235,30 @@ function Applications() {
           ))}
         </TableBody>
       </Table>
+      <Table aria-label="Files">
+        <TableHeader>
+          <TableRow>
+            <TableHead>File</TableHead>
+            <TableHead>Directory</TableHead>
+            <TableHead>Date</TableHead>
+            <TableHead>Size</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {FILES.map(([file = "", ...cells]) => (
+            <TableRow key={file}>
+              <TableCell className="mono">
+                <a href={`#${file}`}>{file}</a>
+              </TableCell>
+              {cells.map((cell) => (
+                <TableCell key={cell} className="mono">
+                  {cell}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </Section>
   );
 }
@@ -312,6 +353,22 @@ function Systems() {
           <p>Some boards need a driver.</p>
         </TabsContent>
       </Tabs>
+      {(["line", "default"] as const).map((variant) => (
+        <Tabs key={variant} defaultValue="Overview" className="wide">
+          <TabsList variant={variant} aria-label={`Views, ${variant}`}>
+            {(variant === "line" ? VIEWS : VIEWS.slice(0, 3)).map((view) => (
+              <TabsTrigger key={view} value={view}>
+                {view}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {VIEWS.map((view) => (
+            <TabsContent key={view} value={view}>
+              <p>{view}</p>
+            </TabsContent>
+          ))}
+        </Tabs>
+      ))}
     </Section>
   );
 }

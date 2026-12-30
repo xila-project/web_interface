@@ -280,6 +280,25 @@ test("a rule of the page for lists does not change the legend", async ({
   expect(await tops()).toEqual(before);
 });
 
+test("a wide table scrolls in its container and breaks no word", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const table = page.getByRole("table", { name: "Files" });
+  const [hidden, lines] = await table.evaluate((at) => [
+    at.parentElement!.scrollWidth - at.parentElement!.clientWidth,
+    [...at.querySelectorAll("td")].map((cell) => {
+      const text = document.createRange();
+      text.selectNodeContents(cell);
+      return new Set([...text.getClientRects()].map(({ bottom }) => bottom))
+        .size;
+    }),
+  ]);
+  expect(hidden).toBeGreaterThan(0);
+  // A date and a size have places where a line can end. A name has none.
+  expect(lines.filter((_, index) => index % 4 < 2)).toEqual([1, 1, 1, 1]);
+});
+
 test("a finger has a target of 44 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   for (const name of ["Update", "Remove", "Use the dark theme"]) {
