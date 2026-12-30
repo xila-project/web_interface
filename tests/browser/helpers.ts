@@ -1,17 +1,23 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page } from "@playwright/test";
 
-const WIDTHS = [390, 768, 1024, 1440] as const;
+const WIDTHS = [320, 390, 768, 1024, 1440] as const;
 const THEMES = ["light", "dark"] as const;
 
 /**
  * Checks the page at each width in both themes: no horizontal scroll, and no
  * accessibility fault that axe finds. `exception` is a rule of axe.
  */
-export async function checkView(page: Page, exception?: string): Promise<void> {
+export async function checkView(
+  page: Page,
+  {
+    exception,
+    widths = WIDTHS,
+  }: { exception?: string; widths?: readonly number[] } = {},
+): Promise<void> {
   for (const theme of THEMES) {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-    for (const width of WIDTHS) {
+    for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       // An open list moves after the page has its new width.
       await expect

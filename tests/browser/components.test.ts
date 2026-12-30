@@ -53,7 +53,7 @@ test.describe("each width and theme", () => {
   test("open select", async ({ page }) => {
     await openSelect(page);
     // Base UI puts the open list at the end of the body, outside the landmarks.
-    await checkView(page, "region");
+    await checkView(page, { exception: "region" });
   });
 });
 
@@ -238,11 +238,13 @@ test("forced colours keep each part that is only a background", async ({
       part,
     ).not.toBe(canvas);
   const markers = await page
-    .locator(".xila-navigation a[aria-current], .xila-go, .xila-rows a")
+    .locator(
+      '.xila-navigation a[aria-current], .xila-go, .xila-rows a, [data-slot="tabs-trigger"][data-active]',
+    )
     .evaluateAll((all) =>
       all.map((at) => getComputedStyle(at, "::after").backgroundColor),
     );
-  expect(markers).toHaveLength(5);
+  expect(markers).toHaveLength(8);
   expect(markers).not.toContain(canvas);
 });
 

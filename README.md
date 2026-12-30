@@ -84,14 +84,10 @@ import { PolicyProvider } from "xila-web-interface/parts/policy_provider";
 <script src="/page.js"></script>
 ```
 
-Astro can write it into the page:
+In Astro, `is:inline` keeps the script as it is. `public/` has the copy here too:
 
 ```astro
----
-import pageScript from "xila-web-interface/page.js?raw";
----
-
-<script is:inline set:html={pageScript} />
+<script is:inline src="/page.js"></script>
 ```
 
 A page follows the system. `data-theme="light"` or `data-theme="dark"` on `<html>` selects a theme. The script sets it when the user presses a `ThemeButton`, and keeps the selection under `theme` in the local storage.
@@ -99,6 +95,8 @@ A page follows the system. `data-theme="light"` or `data-theme="dark"` on `<html
 ## Header, menu and footer
 
 `SiteHeader` and `SiteFooter` have no state, so an Astro page and a React application use the same ones. Put the header in a `<header>`, which gives the position. When the header is narrow, its links are in a menu that fills the screen.
+
+A header that stays at the top of the screen hides the target of a link to a part of the page. Give the page `scroll-padding-top: var(--xila-header-height)`.
 
 ```tsx
 <header>
@@ -139,6 +137,10 @@ A component that reacts to the user is an island. Put its parts in one React com
 ```
 
 [`tests/projects/astro`](tests/projects/astro) has both. In plain HTML, the proportional bar and the squares have `style` attributes. A page with a policy then needs `style-src-attr 'unsafe-inline'`. Astro also writes inline scripts and one inline style for its islands, so a page with an island needs their hashes in its policy. This is not tested here.
+
+Starlight gives its own look to lists, `<details>` and other elements of its content. Put the parts of this package in an element with `class="not-content"` there.
+
+A table that comes from Markdown has no `data-label`, so it stays a table on a phone. To get a list, add the attribute to each cell.
 
 ## Update shadcn/ui
 

@@ -360,7 +360,7 @@
     background: Highlight;
   }
 
-  [data-slot="tabs-trigger"]::after {
+  [data-slot="tabs-trigger"][data-orientation]::after {
     background: Highlight !important;
   }
 

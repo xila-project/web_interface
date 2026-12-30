@@ -22,7 +22,39 @@ test.afterEach(() => {
 test("the open menu at each width and theme", async ({ page }) => {
   await page.goto("/");
   await openMenu(page);
-  await checkView(page);
+  await checkView(page, { widths: [320, 390, 768] });
+});
+
+test("the header fits a small screen with a large text", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+  const { width = 0, x = 0 } =
+    (await page.getByRole("button", { name: "Menu" }).boundingBox()) ?? {};
+  expect(width).toBeGreaterThan(44);
+  expect(x + width).toBeLessThanOrEqual(390);
+});
+
+test("the menu closes when the header becomes wide", async ({ page }) => {
+  await page.goto("/");
+  await openMenu(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(menuOf(page)).toBeHidden();
+  await expect(page.locator(".xila-header .xila-home")).toBeFocused();
+});
+
+test("a link that opens in another tab keeps the menu", async ({ page }) => {
+  await page.goto("/");
+  await openMenu(page);
+  // The event only: a real click would open a tab.
+  await menuOf(page)
+    .getByRole("link", { name: "Packages" })
+    .evaluate((link) => {
+      link.addEventListener("click", (event) => event.preventDefault());
+      link.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, ctrlKey: true }),
+      );
+    });
+  await expect(menuOf(page)).toBeVisible();
 });
 
 test("the menu closes with its button, Escape and a link", async ({ page }) => {
@@ -99,6 +131,29 @@ test("a row of a table is a list on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   expect(await label(1)).toMatch(/^(none|normal)$/);
   await expect(cells.nth(5)).toBeVisible();
+});
+
+test("a cell with text and code stays one text", async ({ page }) => {
+  await page.goto("/");
+  const cells = page.getByLabel("Devices").locator("td");
+  const [mixed, plain] = await Promise.all(
+    [1, 4].map((index) => cells.nth(index).boundingBox()),
+  );
+  expect(mixed?.height).toBeLessThan((plain?.height ?? 0) * 1.5);
+});
+
+test("a table without `data-label` stays a table on a phone", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const table = page.getByLabel("Devices");
+  await table
+    .locator("[data-label]")
+    .evaluateAll((all) =>
+      all.forEach((at) => at.removeAttribute("data-label")),
+    );
+  expect(await styleOf(table, "display")).toBe("table");
+  expect(await styleOf(table.locator("thead"), "position")).toBe("static");
 });
 
 test("each square has the same size", async ({ page }) => {

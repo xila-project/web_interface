@@ -28,7 +28,7 @@ This code runs in the browser of the user. It uses no RAM and no flash memory of
 
 ## Consequences
 
-- `parts.css` with the shared values has 4.2 KB with gzip, and `page.js` has 0.7 KB.
+- `parts.css` with the shared values has 4.2 KB with gzip when it is minified, and 5.8 KB as it is in the package. `page.js` is not minified and has 1.0 KB.
 - A page must load `page.js`. Without it, the theme button does nothing, and the menu opens only in a browser that knows `command`.
 - A page has one header, because the menu has a fixed identifier.
 - The header changes to the menu at one width, 56 times the size of the text, which fits three links, the search and three buttons. A page with more links must check this width.

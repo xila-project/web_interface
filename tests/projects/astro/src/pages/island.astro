@@ -2,7 +2,6 @@
 import "../page.css";
 
 import { ThemeButton } from "xila-web-interface/parts/theme_button";
-import pageScript from "xila-web-interface/page.js?raw";
 
 import { TimeZone } from "../components/time_zone.tsx";
 ---
@@ -14,7 +13,7 @@ import { TimeZone } from "../components/time_zone.tsx";
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" href="data:," />
     <title>Interactive parts as islands</title>
-    <script is:inline set:html={pageScript} />
+    <script is:inline src="/page.js"></script>
   </head>
   <body>
     <main>

@@ -34,7 +34,13 @@ const CALLOUTS = [
   },
 ];
 const DEVICES = [
-  ["/devices/gpio/d10", "Extension pins", "High impedance after the start"],
+  [
+    "/devices/gpio/d10",
+    <>
+      Pin <code>P1.02</code> of the board
+    </>,
+    "High impedance after the start",
+  ],
   ["/devices/gpio/led_red", "Onboard LED", ""],
 ];
 
@@ -190,8 +196,8 @@ export function PlainParts() {
             </tr>
           </thead>
           <tbody>
-            {DEVICES.map(([device, resource, note]) => (
-              <tr key={device}>
+            {DEVICES.map(([device, resource, note], index) => (
+              <tr key={index}>
                 <td>{device}</td>
                 <td data-label="Board resource">{resource}</td>
                 <td data-label="Notes">{note}</td>
