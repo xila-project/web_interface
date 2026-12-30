@@ -1,0 +1,295 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import {
+  checkView,
+  collectErrors,
+  collectForeignRequests,
+  styleOf,
+} from "./helpers.ts";
+
+const openDialog = async (page: Page) => {
+  await page.getByRole("button", { name: "Install Weather" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+};
+const openSelect = async (page: Page) => {
+  await page.getByRole("combobox", { name: "Time zone" }).click();
+  await expect(page.getByRole("listbox")).toBeVisible();
+};
+const openLog = (page: Page) =>
+  page.getByRole("button", { name: "Log", exact: true }).click();
+
+let errors: string[];
+let foreignRequests: string[];
+
+test.beforeEach(async ({ page, baseURL }) => {
+  errors = collectErrors(page);
+  foreignRequests = collectForeignRequests(page, baseURL);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+// The policy of the page is the one of the board manager. A violation is an
+// error in the console.
+test.afterEach(() => {
+  expect(errors).toEqual([]);
+  expect(foreignRequests).toEqual([]);
+});
+
+test.describe("each width and theme", () => {
+  test("components", async ({ page }) => {
+    await checkView(page);
+  });
+
+  test("open log", async ({ page }) => {
+    await openLog(page);
+    await checkView(page);
+  });
+
+  test("open dialog", async ({ page }) => {
+    await openDialog(page);
+    await checkView(page);
+  });
+
+  test("open select", async ({ page }) => {
+    await openSelect(page);
+    // Base UI puts the open list at the end of the body, outside the landmarks.
+    await checkView(page, "region");
+  });
+});
+
+test("the fonts and the colours are the ones of the shared values", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  const button = page.getByRole("button", { name: "Update" }).first();
+  const signal = page.locator('[data-slot="progress-indicator"]');
+  expect(await styleOf(button, "background-color")).toBe("rgb(19, 20, 21)");
+  expect(await styleOf(signal, "background-color")).toBe("rgb(230, 75, 32)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect
+    .poll(() => styleOf(button, "background-color"))
+    .toBe("rgb(247, 247, 245)");
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts]
+      .filter(({ status }) => status === "loaded")
+      .map(({ family }) => family.replaceAll('"', ""));
+  });
+  expect(fonts.sort()).toEqual(["Geist Mono", "Montserrat"]);
+});
+
+test("the theme button selects a theme and keeps it", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  const outline = page.getByRole("button", { name: "Remove" }).first();
+  await page.getByRole("button", { name: "Use the dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect.poll(() => styleOf(outline, "color")).toBe("rgb(247, 247, 245)");
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Use the light theme" }),
+  ).toBeVisible();
+  await page.evaluate(() => localStorage.clear());
+});
+
+test("the theme button follows the system", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(
+    page.getByRole("button", { name: "Use the dark theme" }),
+  ).toBeVisible();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(
+    page.getByRole("button", { name: "Use the light theme" }),
+  ).toBeVisible();
+});
+
+test.describe("keyboard", () => {
+  test("each control shows the focus", async ({ page }) => {
+    const controls = page.locator(
+      "header a, header button, main :is(a, button, input):visible:not([aria-hidden])",
+    );
+    const names = new Set<string>();
+    for (let count = await controls.count(); count > 0; count--) {
+      await page.keyboard.press("Tab");
+      const focused = page.locator(":focus");
+      if ((await focused.count()) === 0) break;
+      names.add(await focused.evaluate((at) => at.outerHTML.slice(0, 400)));
+      // The browser draws the ring of a link that is not a component.
+      expect(await styleOf(focused, "outline-style")).not.toBe("none");
+    }
+    // The three choices of the radio group and the three tabs are one stop each.
+    expect(names.size).toBeGreaterThan(18);
+  });
+
+  test("select: the arrow keys start at the selected value", async ({
+    page,
+  }) => {
+    const zone = page.getByRole("combobox", { name: "Time zone" });
+    const value = zone.locator('[data-slot="select-value"]');
+    for (const key of ["ArrowDown", "Enter", "Space"]) {
+      await zone.focus();
+      await page.keyboard.press(key);
+      await expect(
+        page.getByRole("option", { name: "Europe/Paris" }),
+      ).toBeFocused();
+      await page.keyboard.press("ArrowDown");
+      await expect(
+        page.getByRole("option", { name: "Europe/Podgorica" }),
+      ).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("listbox")).toBeHidden();
+      await expect(zone).toBeFocused();
+      await expect(value).toHaveText("Europe/Paris");
+    }
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("option", { name: "Europe/Paris" }),
+    ).toBeFocused();
+    await page.keyboard.type("Pac");
+    await expect(
+      page.getByRole("option", { name: "Pacific/Auckland" }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(value).toHaveText("Pacific/Auckland");
+  });
+
+  test("dialog: the focus stays in the window and returns", async ({
+    page,
+  }) => {
+    const install = page.getByRole("button", { name: "Install Weather" });
+    await install.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Install Weather?" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAccessibleDescription(
+      "The installation needs 312 KiB. The files of the board stay.",
+    );
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+    for (const key of ["Tab", "Tab", "Tab", "Shift+Tab"]) {
+      await page.keyboard.press(key);
+      await expect(dialog.locator(":focus")).toHaveCount(1);
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(install).toBeFocused();
+  });
+
+  test("tabs, radio group, checkbox and collapsible", async ({ page }) => {
+    await page.getByRole("tab", { name: "Linux" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("tab", { name: "macOS" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("tabpanel")).toHaveText(
+      "The serial port needs no change.",
+    );
+
+    await page.getByRole("radio", { name: "WT32-SC01", exact: true }).focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(
+      page.getByRole("radio", { name: "WT32-SC01 Plus" }),
+    ).toBeChecked();
+
+    const open = page.getByRole("checkbox");
+    await open.focus();
+    await page.keyboard.press("Space");
+    await expect(open).toBeChecked();
+
+    const log = page.getByRole("button", { name: "Log", exact: true });
+    await log.focus();
+    await page.keyboard.press("Enter");
+    await expect(log).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByText("0.0 s: Connect to the board")).toBeVisible();
+  });
+});
+
+test("reduced motion stops each transition and animation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openDialog(page);
+  const moving = await page.evaluate(
+    () =>
+      [...document.querySelectorAll("[data-slot]")].filter((at) => {
+        const { transitionProperty, animationName } = getComputedStyle(at);
+        return transitionProperty !== "none" || animationName !== "none";
+      }).length,
+  );
+  expect(moving).toBe(0);
+});
+
+test("forced colours keep each part that is only a background", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const canvas = await page.evaluate(() => {
+    const at = document.body.appendChild(document.createElement("i"));
+    at.style.background = "Canvas";
+    const { backgroundColor } = getComputedStyle(at);
+    at.remove();
+    return backgroundColor;
+  });
+  for (const part of [
+    '[data-slot="radio-group-item"][data-checked] span span',
+    '[data-slot="progress-indicator"]',
+    '[data-slot="proportional-bar"] [data-tone="signal"]',
+    '[data-slot="proportional-bar"] [data-tone="strong"]',
+    '[data-slot="proportional-bar"] [data-tone="quiet"]',
+    '[data-slot="proportional-bar-legend"] [data-tone="strong"]',
+  ])
+    expect(
+      await styleOf(page.locator(part).first(), "background-color"),
+      part,
+    ).not.toBe(canvas);
+  const marker = await page
+    .locator('[data-slot="navigation"] a[aria-current]')
+    .evaluate((at) => getComputedStyle(at, "::after").backgroundColor);
+  expect(marker).not.toBe(canvas);
+});
+
+test("the text grows with the font size of the browser", async ({ page }) => {
+  const parts = page.locator(
+    ':is(.group\\/button, [data-slot="field-label"], [data-slot="table-head"], [data-slot="navigation"] a, [data-slot="proportional-bar-legend"] li)',
+  );
+  const sizes = () =>
+    parts.evaluateAll((all) =>
+      all.map((at) => parseFloat(getComputedStyle(at).fontSize)),
+    );
+  const before = await sizes();
+  await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+  const after = await sizes();
+  expect(after).toEqual(before.map((size) => size * 2));
+});
+
+test("a rule of the page for lists does not change the legend", async ({
+  page,
+}) => {
+  const entries = page.locator('[data-slot="proportional-bar-legend"] li');
+  const tops = () =>
+    entries.evaluateAll((all) =>
+      all.map((at) => [
+        at.getBoundingClientRect().height,
+        getComputedStyle(at).fontSize,
+        getComputedStyle(at).marginTop,
+      ]),
+    );
+  const before = await tops();
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(
+      "main li { font-size: 15px } main li + li { margin-top: 4px }",
+    );
+    document.adoptedStyleSheets.push(sheet);
+  });
+  expect(await tops()).toEqual(before);
+});
+
+test("a finger has a target of 44 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  for (const name of ["Update", "Remove", "Use the dark theme"]) {
+    const box = await page.getByRole("button", { name }).first().boundingBox();
+    expect(box?.height).toBe(44);
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+  }
+  // The list grows when it opens.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openSelect(page);
+  const item = await page.getByRole("option").first().boundingBox();
+  expect(item?.height).toBe(44);
+});
