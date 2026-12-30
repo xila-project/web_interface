@@ -1616,7 +1616,7 @@
   background: var(--xila-danger);
   color: var(--background);
 }
-.group\/button.text-destructive:hover:not([aria-disabled="true"]) {
+.group\/button.text-destructive:hover {
   background: var(--xila-danger);
   @supports (color: color-mix(in lab, red, red)) {
     background: color-mix(in oklab, var(--xila-danger) 86%, var(--foreground));
@@ -1632,7 +1632,7 @@
   white-space: normal;
   flex-shrink: 1;
 }
-.group\/button:is(:disabled, [aria-disabled="true"]) {
+.group\/button.group\/button:is(:disabled, [aria-disabled="true"]) {
   border-color: var(--border);
   background: var(--muted);
   color: var(--muted-foreground);

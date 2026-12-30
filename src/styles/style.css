@@ -132,7 +132,7 @@
   color: var(--background);
 }
 
-.group\/button.text-destructive:hover:not([aria-disabled="true"]) {
+.group\/button.text-destructive:hover {
   background: color-mix(in oklab, var(--xila-danger) 86%, var(--foreground));
 }
 
@@ -151,8 +151,12 @@
   flex-shrink: 1;
 }
 
-/* A button that works stays in the order of the keyboard with aria-disabled. */
-.group\/button:is(:disabled, [aria-disabled="true"]) {
+/*
+ * A button that works stays in the order of the keyboard with aria-disabled.
+ * The class is there two times and the rule is the last one, so that it wins
+ * over the rules of each variant for the pointer.
+ */
+.group\/button.group\/button:is(:disabled, [aria-disabled="true"]) {
   border-color: var(--border);
   background: var(--muted);
   color: var(--muted-foreground);

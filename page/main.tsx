@@ -95,6 +95,15 @@ const VIEWS = [
 ];
 const BOARDS = ["WT32-SC01", "WT32-SC01 Plus", "Arduino Nano 33 BLE"];
 
+const VARIANTS = [
+  "default",
+  "outline",
+  "secondary",
+  "ghost",
+  "destructive",
+  "link",
+] as const;
+
 function Buttons() {
   return (
     <Section title="Button">
@@ -122,10 +131,16 @@ function Buttons() {
           Remove
         </Button>
         <Button disabled>Not available</Button>
-        <Button aria-disabled>Working</Button>
         <a className={buttonVariants({ variant: "outline" })} href="#link">
           A link as a button
         </a>
+      </div>
+      <div className="row">
+        {VARIANTS.map((variant) => (
+          <Button key={variant} variant={variant} aria-disabled>
+            {variant}
+          </Button>
+        ))}
       </div>
     </Section>
   );

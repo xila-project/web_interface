@@ -93,14 +93,35 @@ test("a button that erases is strong, and weak when it is not available", async 
     await expect(disabled).toHaveCSS("background-color", muted);
     await enabled.hover();
     await expect(enabled).not.toHaveCSS("background-color", danger);
-    // A button that works does not react to the pointer.
-    await enabled.evaluate((at) => at.setAttribute("aria-disabled", "true"));
-    await expect(enabled).toHaveCSS("background-color", muted);
-    await enabled.evaluate((at) => at.removeAttribute("aria-disabled"));
     await checkView(page, { widths: [1024] });
     await page.mouse.move(0, 0);
   }
 });
+
+for (const variant of [
+  "default",
+  "outline",
+  "secondary",
+  "ghost",
+  "destructive",
+  "link",
+])
+  test(`a button that works does not react to the pointer: ${variant}`, async ({
+    page,
+  }) => {
+    const button = page.getByRole("button", { name: variant, exact: true });
+    const unavailable = page.getByRole("button", { name: "Not available" });
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await button.hover();
+      for (const property of ["background-color", "border-color", "color"])
+        await expect(button).toHaveCSS(
+          property,
+          await styleOf(unavailable, property),
+        );
+      await page.mouse.move(0, 0);
+    }
+  });
 
 test("a large button has the size of the main action", async ({ page }) => {
   const button = page.getByRole("button", { name: "Update the firmware" });
@@ -350,12 +371,13 @@ test("a finger has a target of 44 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   for (const name of ["Update", "Remove", "Menu", "Copy"]) {
     const box = await page.getByRole("button", { name }).first().boundingBox();
-    expect(box?.height).toBe(44);
+    // Firefox gives the height with a rounding error.
+    expect(box?.height).toBeCloseTo(44);
     expect(box?.width).toBeGreaterThanOrEqual(44);
   }
   // The list grows when it opens.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openSelect(page);
   const item = await page.getByRole("option").first().boundingBox();
-  expect(item?.height).toBe(44);
+  expect(item?.height).toBeCloseTo(44);
 });
