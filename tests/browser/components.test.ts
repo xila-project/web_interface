@@ -228,24 +228,27 @@ test("forced colours keep each part that is only a background", async ({
   for (const part of [
     '[data-slot="radio-group-item"][data-checked] span span',
     '[data-slot="progress-indicator"]',
-    '[data-slot="proportional-bar"] [data-tone="signal"]',
-    '[data-slot="proportional-bar"] [data-tone="strong"]',
-    '[data-slot="proportional-bar"] [data-tone="quiet"]',
-    '[data-slot="proportional-bar-legend"] [data-tone="strong"]',
+    '.xila-bar [data-tone="signal"]',
+    '.xila-bar [data-tone="strong"]',
+    '.xila-bar [data-tone="quiet"]',
+    '.xila-bar-legend [data-tone="strong"]',
   ])
     expect(
       await styleOf(page.locator(part).first(), "background-color"),
       part,
     ).not.toBe(canvas);
-  const marker = await page
-    .locator('[data-slot="navigation"] a[aria-current]')
-    .evaluate((at) => getComputedStyle(at, "::after").backgroundColor);
-  expect(marker).not.toBe(canvas);
+  const markers = await page
+    .locator(".xila-navigation a[aria-current], .xila-go, .xila-rows a")
+    .evaluateAll((all) =>
+      all.map((at) => getComputedStyle(at, "::after").backgroundColor),
+    );
+  expect(markers).toHaveLength(5);
+  expect(markers).not.toContain(canvas);
 });
 
 test("the text grows with the font size of the browser", async ({ page }) => {
   const parts = page.locator(
-    ':is(.group\\/button, [data-slot="field-label"], [data-slot="table-head"], [data-slot="navigation"] a, [data-slot="proportional-bar-legend"] li)',
+    ':is(.group\\/button, [data-slot="field-label"], [data-slot="table-head"], .xila-navigation a, .xila-bar-legend li)',
   );
   const sizes = () =>
     parts.evaluateAll((all) =>
@@ -260,7 +263,7 @@ test("the text grows with the font size of the browser", async ({ page }) => {
 test("a rule of the page for lists does not change the legend", async ({
   page,
 }) => {
-  const entries = page.locator('[data-slot="proportional-bar-legend"] li');
+  const entries = page.locator(".xila-bar-legend li");
   const tops = () =>
     entries.evaluateAll((all) =>
       all.map((at) => [
@@ -295,13 +298,13 @@ test("a wide table scrolls in its container and breaks no word", async ({
     }),
   ]);
   expect(hidden).toBeGreaterThan(0);
-  // A date and a size have places where a line can end. A name has none.
-  expect(lines.filter((_, index) => index % 4 < 2)).toEqual([1, 1, 1, 1]);
+  // The other cells have places where a line can end, in Firefox also a path.
+  expect(lines.filter((_, index) => index % 4 === 0)).toEqual([1, 1]);
 });
 
 test("a finger has a target of 44 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
-  for (const name of ["Update", "Remove", "Use the dark theme"]) {
+  for (const name of ["Update", "Remove", "Menu", "Copy"]) {
     const box = await page.getByRole("button", { name }).first().boundingBox();
     expect(box?.height).toBe(44);
     expect(box?.width).toBeGreaterThanOrEqual(44);

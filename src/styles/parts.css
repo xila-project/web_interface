@@ -1,0 +1,1070 @@
+/*
+ * The parts of a page that are not from shadcn/ui: header, footer, tables and
+ * other elements. Each one is plain HTML with a class name that starts with
+ * `xila-`, so that it meets no name of the page, of Tailwind CSS or of Starlight.
+ * It needs values.css. Only the header and the theme button need a script.
+ */
+:root {
+  /* The width of a page, and the space on the sides of its content. */
+  --xila-width: 80rem;
+  --xila-gutter: clamp(1.25rem, 4vw, 3rem);
+  --xila-edge: max(var(--xila-gutter), (100% - var(--xila-width)) / 2);
+  --xila-gap: clamp(1.25rem, 2.2vw, 2rem);
+  --xila-header-height: 4rem;
+}
+
+:where([class*="xila-"], [class*="xila-"] *),
+:where([class*="xila-"], [class*="xila-"] *)::before,
+:where([class*="xila-"], [class*="xila-"] *)::after {
+  box-sizing: border-box;
+}
+
+:where([class*="xila-"], [class*="xila-"] *):focus-visible {
+  outline: 2px solid var(--xila-signal-text);
+  outline-offset: 3px;
+}
+
+/* Astro puts this element around what a page gives to a component. */
+astro-static-slot {
+  display: contents;
+}
+
+.xila-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The logo, and its square: the mark of the part that is active. */
+.xila-logo {
+  display: block;
+  width: auto;
+  height: 1.4375rem;
+  fill: currentColor;
+}
+
+.xila-square,
+.xila-navigation a[aria-current]::after,
+.xila-menu > nav a[aria-current]::after {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--xila-signal);
+}
+
+.xila-square {
+  display: inline-block;
+}
+
+.xila-square[data-off] {
+  background: var(--xila-part-quiet);
+}
+
+/* The colours of the parts of a bar and of squares. */
+[class*="xila-"] [data-tone="signal"] {
+  background: var(--xila-signal);
+}
+
+[class*="xila-"] [data-tone="strong"] {
+  background: var(--xila-part-strong);
+}
+
+[class*="xila-"] [data-tone="quiet"] {
+  background: var(--xila-part-quiet);
+}
+
+[class*="xila-"] [data-tone="free"] {
+  background: var(--xila-part-free);
+  box-shadow: inset 0 0 0 1px var(--xila-input);
+}
+
+/* The large button, for the first actions of a page. */
+.xila-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  margin: 0;
+  padding: 0.5rem 1.375rem;
+  border: 1px solid var(--foreground);
+  border-radius: var(--xila-radius-control);
+  background: var(--foreground);
+  color: var(--background);
+  font: 600 0.9375rem/1.3 var(--xila-font);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--xila-duration) var(--xila-ease),
+    border-color var(--xila-duration) var(--xila-ease),
+    scale 90ms;
+}
+
+.xila-action:hover {
+  background: color-mix(in oklab, var(--foreground) 86%, var(--background));
+}
+
+.xila-action:active {
+  scale: 0.985;
+}
+
+.xila-action[data-variant="second"] {
+  border-color: var(--xila-input);
+  background: transparent;
+  color: var(--foreground);
+}
+
+.xila-action[data-variant="second"]:hover {
+  border-color: var(--foreground);
+  background: var(--muted);
+}
+
+.xila-action[data-size="small"] {
+  min-height: 2.25rem;
+  padding-inline: 0.875rem;
+  font-size: 0.8125rem;
+}
+
+/* A link that stands alone. Its arrow moves. */
+.xila-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.xila-go:hover {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.35em;
+}
+
+/* A shape needs no file, and no `data:` address that a policy refuses. */
+.xila-go::after,
+.xila-rows a::after {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  clip-path: polygon(
+    12.5% 45%,
+    70% 45%,
+    53% 28%,
+    59.5% 21.5%,
+    88% 50%,
+    59.5% 78.5%,
+    53% 72%,
+    70% 55%,
+    12.5% 55%
+  );
+  transition: translate var(--xila-duration) var(--xila-ease);
+}
+
+:is(.xila-go, .xila-rows a):hover::after {
+  translate: 4px 0;
+}
+
+.xila-icon-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--xila-radius-control);
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.xila-icon-button:hover {
+  background: var(--muted);
+}
+
+.xila-icon-button:focus-visible {
+  outline-offset: -2px;
+}
+
+.xila-icon-button svg {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* The theme button has two names. The present theme hides one of them. */
+[data-xila-theme] > [data-select] {
+  align-items: center;
+  gap: inherit;
+}
+
+[data-xila-theme] > [data-select="dark"],
+:root[data-theme="dark"] [data-xila-theme] > [data-select="light"] {
+  display: flex;
+}
+
+[data-xila-theme] > [data-select="light"],
+:root[data-theme="dark"] [data-xila-theme] > [data-select="dark"] {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) [data-xila-theme] > [data-select="light"] {
+    display: flex;
+  }
+
+  :root:not([data-theme]) [data-xila-theme] > [data-select="dark"] {
+    display: none;
+  }
+}
+
+/* Links to the parts of a site, or to the views of a page. */
+.xila-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+
+.xila-navigation a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 3rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--xila-duration) var(--xila-ease);
+}
+
+.xila-navigation a:is(:hover, [aria-current]) {
+  color: var(--foreground);
+}
+
+.xila-navigation a[aria-current]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+}
+
+.xila-header {
+  container: xila-header / inline-size;
+  height: var(--xila-header-height);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 94%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.xila-header-bar {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+  height: 100%;
+  padding-inline: var(--xila-edge);
+}
+
+.xila-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.xila-home > span {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 1px solid var(--border);
+  color: var(--muted-foreground);
+}
+
+.xila-header .xila-navigation {
+  flex-wrap: nowrap;
+  gap: 2rem;
+  height: 100%;
+  margin-inline-start: auto;
+}
+
+.xila-header .xila-navigation a {
+  height: 100%;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.xila-header-tools,
+.xila-header-wide {
+  display: flex;
+  align-items: center;
+}
+
+/* The symbol of the last button is on the edge of the content. */
+.xila-header-tools {
+  gap: 0.5rem;
+  margin-inline-end: -0.8125rem;
+}
+
+.xila-header-bar > .xila-home + .xila-header-tools {
+  margin-inline-start: auto;
+}
+
+.xila-search-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--xila-radius-control);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: 400 0.8125rem/1 var(--xila-font);
+  cursor: pointer;
+}
+
+.xila-search-button:hover {
+  border-color: var(--xila-input);
+  color: var(--foreground);
+}
+
+.xila-search-button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.xila-search-button kbd {
+  font: 400 0.75rem/1 var(--xila-font-mono);
+}
+
+.xila-menu-button {
+  display: none;
+}
+
+/*
+ * The limit is the width that the header of www.xila.dev needs. It is in the
+ * size of the text, so a large text also gives the menu.
+ */
+@container xila-header (max-width: 56rem) {
+  .xila-header[data-menu] :is(.xila-navigation, .xila-header-wide),
+  .xila-search-button kbd {
+    display: none;
+  }
+
+  .xila-menu-button {
+    display: inline-grid;
+  }
+
+  .xila-header-tools {
+    gap: 0;
+    margin-inline: auto -0.8125rem;
+  }
+
+  .xila-search-button {
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    color: var(--foreground);
+  }
+
+  .xila-search-button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .xila-search-button svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+
+/* The menu fills the screen. */
+.xila-menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--background);
+  color: var(--foreground);
+  font: 400 0.9375rem/1.4 var(--xila-font);
+}
+
+html:has(> body .xila-menu[open]) {
+  overflow: hidden;
+}
+
+.xila-menu > form {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--xila-header-height);
+  margin: 0;
+  padding-inline: var(--xila-gutter) calc(var(--xila-gutter) - 0.8125rem);
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+}
+
+.xila-menu :focus-visible {
+  outline-offset: -2px;
+}
+
+.xila-menu > nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.125rem var(--xila-gutter);
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+  font-size: 1.625rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+}
+
+.xila-menu > nav a[aria-current]::after {
+  content: "";
+}
+
+.xila-menu-more {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+  padding: 1.25rem var(--xila-gutter) 2.5rem;
+}
+
+.xila-menu-item,
+.xila-menu-item > [data-select] {
+  gap: 0.625rem;
+}
+
+.xila-menu-item {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: 500 0.9375rem/1.4 var(--xila-font);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.xila-menu-item:hover {
+  color: var(--foreground);
+}
+
+.xila-menu-item svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.xila-footer {
+  padding: 1.25rem var(--xila-edge) 2rem;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted-foreground);
+  font: 400 0.9375rem/1.5 var(--xila-font);
+}
+
+.xila-footer a:not(.xila-home) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.xila-footer a:not(.xila-home):hover {
+  color: var(--foreground);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.3em;
+}
+
+.xila-footer-directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 2.5rem var(--xila-gap);
+  padding-block: clamp(1.75rem, 5vw, 3.75rem) clamp(2.5rem, 5vw, 4rem);
+}
+
+.xila-footer .xila-logo {
+  height: 1.625rem;
+}
+
+.xila-footer p {
+  max-width: 24ch;
+  margin: 0.5rem 0 0;
+}
+
+.xila-footer nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem var(--xila-gap);
+}
+
+.xila-footer h2 {
+  margin: 0 0 0.5rem;
+  color: var(--foreground);
+  font: 600 0.9375rem/1.5 var(--xila-font);
+  letter-spacing: normal;
+}
+
+.xila-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xila-footer li {
+  margin: 0;
+}
+
+.xila-footer li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  line-height: 1.35;
+}
+
+.xila-footer-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  font-size: var(--xila-text-label);
+}
+
+.xila-footer-directory + .xila-footer-line {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+/* The path to a page: `<nav><ol><li><a>`. */
+.xila-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted-foreground);
+  font: 400 var(--xila-text-label) / 1.5 var(--xila-font);
+}
+
+.xila-breadcrumb li {
+  margin: 0;
+}
+
+.xila-breadcrumb li + li::before {
+  content: "/";
+  margin-inline: 0.5rem;
+  color: var(--xila-input);
+}
+
+.xila-breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.xila-breadcrumb a:hover {
+  color: var(--foreground);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.3em;
+}
+
+/* A list of links: `<ul><li><a><strong>name</strong> <span>text</span></a>`. */
+.xila-rows {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--foreground);
+  list-style: none;
+}
+
+.xila-rows > li {
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.xila-rows a {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem var(--xila-gap);
+  padding: 0.875rem 2.25rem 0.875rem 0;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.xila-rows a::after {
+  position: absolute;
+  top: 1.0625rem;
+  right: 0.25rem;
+}
+
+.xila-rows strong {
+  flex: 1 1 14rem;
+  font-weight: 600;
+}
+
+.xila-rows span {
+  flex: 2 1 20rem;
+  color: var(--muted-foreground);
+}
+
+.xila-rows a:hover strong {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* The weight of the line says how much the text matters. */
+.xila-callout {
+  margin-block: 1.75rem;
+  padding: 0.125rem 0 0.125rem 1.25rem;
+  border: 0 solid var(--xila-input);
+  border-inline-start-width: 1px;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.xila-callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.xila-callout-title svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.xila-callout:is([data-kind="caution"], [data-kind="danger"]) {
+  border-color: var(--foreground);
+  border-inline-start-width: 4px;
+  color: var(--foreground);
+}
+
+.xila-callout[data-kind="danger"] {
+  border-color: var(--xila-danger);
+}
+
+.xila-callout[data-kind="danger"] > .xila-callout-title {
+  color: var(--xila-danger);
+}
+
+/*
+ * `<figure><figcaption>name</figcaption><pre>`. What a computer prints is on
+ * paper. What a device prints is on black, as on its screen, in both themes.
+ */
+.xila-code {
+  --xila-code: var(--muted);
+  --xila-code-text: var(--foreground);
+  --xila-code-label: var(--muted-foreground);
+  --xila-code-mark: var(--xila-signal-text);
+
+  overflow: hidden;
+  margin: 0;
+  border-radius: var(--xila-radius-control);
+  background: var(--xila-code);
+  color: var(--xila-code-text);
+}
+
+.xila-code[data-device] {
+  --xila-code: #000000;
+  --xila-code-text: #f7f7f5;
+  --xila-code-label: #a6a8ab;
+  --xila-code-mark: #ff8059;
+
+  outline: 1px solid var(--border);
+}
+
+.xila-code figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  padding: 0.875rem 1.25rem 0;
+  color: var(--xila-code-label);
+  font: 400 var(--xila-text-label) / 1.5 var(--xila-font);
+}
+
+.xila-code pre {
+  margin: 0;
+  padding: 0.875rem 1.25rem 1.125rem;
+  background: transparent;
+  color: inherit;
+  font: 400 0.875rem/1.7 var(--xila-font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.xila-code :is(code, samp) {
+  font: inherit;
+}
+
+.xila-code mark {
+  background: transparent;
+  color: var(--xila-code-mark);
+}
+
+/*
+ * Lines between the rows only. On a phone, each row is a short list: `data-label`
+ * of a cell is the name of its column.
+ */
+.xila-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.xila-table :is(th, td) {
+  padding: 0.8125rem 1.25rem 0.8125rem 0;
+  border: 0 solid var(--border);
+  border-bottom-width: 1px;
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.xila-table tr > :last-child {
+  padding-inline-end: 0;
+}
+
+.xila-table thead th {
+  padding-top: 0;
+  padding-bottom: 0.625rem;
+  border-color: var(--foreground);
+  color: var(--muted-foreground);
+  font-size: var(--xila-text-label);
+  font-weight: 500;
+  vertical-align: bottom;
+}
+
+@media (max-width: 47.99rem) {
+  .xila-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .xila-table,
+  .xila-table :is(tbody, tr) {
+    display: block;
+  }
+
+  .xila-table tbody:first-of-type {
+    border-top: 1px solid var(--foreground);
+  }
+
+  .xila-table tr {
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .xila-table tbody :is(th, td) {
+    display: block;
+    padding: 0.1875rem 0;
+    border: 0;
+  }
+
+  .xila-table [data-label]:not(:first-child) {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .xila-table [data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-label);
+    line-height: 1.8;
+  }
+
+  .xila-table [data-label]:empty {
+    display: none;
+  }
+}
+
+/* On `<details>`: a line, a name and an arrow. */
+.xila-details {
+  border: 0 solid var(--border);
+  border-block-width: 1px;
+}
+
+.xila-details + .xila-details {
+  border-top-width: 0;
+}
+
+.xila-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  color: var(--foreground);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.xila-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.xila-details > summary::after {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-end: 0.25rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  transition: rotate var(--xila-duration) var(--xila-ease);
+}
+
+.xila-details[open] > summary::after {
+  rotate: 225deg;
+}
+
+.xila-details > :not(summary) {
+  margin-block: 0 1.25rem;
+  color: var(--muted-foreground);
+}
+
+/* On `<ol>`. */
+.xila-steps {
+  margin: 0;
+  padding: 0;
+  counter-reset: xila-step;
+  list-style: none;
+}
+
+.xila-steps > li {
+  position: relative;
+  padding-inline-start: 2.25rem;
+  counter-increment: xila-step;
+}
+
+.xila-steps > li + li {
+  margin-top: 0.5rem;
+}
+
+.xila-steps > li::before {
+  content: counter(xila-step);
+  position: absolute;
+  left: 0;
+  color: var(--muted-foreground);
+  font-family: var(--xila-font-mono);
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+/* A plain black frame around the picture of a real screen. */
+.xila-screen {
+  padding: 6px;
+  border-radius: 6px;
+  outline: 1px solid var(--border);
+  background: #000000;
+}
+
+.xila-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+/* A bar in which each part has its real share of the width. */
+.xila-bar {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  height: 1.5rem;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.xila-bar > * {
+  flex-basis: 0;
+  min-width: 1px;
+}
+
+.xila-bar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  list-style: none;
+}
+
+.xila-bar-legend > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: inherit;
+}
+
+.xila-bar-legend [data-tone] {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+.xila-bar-legend span:not([data-tone]) {
+  color: var(--foreground);
+  font-family: var(--xila-font-mono);
+  font-size: 0.75rem;
+}
+
+/* Squares: see `Squares`. The mask cuts one part into squares. */
+.xila-squares {
+  container-type: inline-size;
+}
+
+.xila-squares > div {
+  --cell: calc(100cqi / var(--columns));
+
+  display: flex;
+  justify-content: space-between;
+  height: calc(var(--cell) * var(--rows));
+}
+
+.xila-squares > div > div {
+  display: flex;
+}
+
+.xila-squares [data-tone] {
+  --cut: #000000 82%, transparent 0;
+
+  /* Without the last space, which could show a part of the next square. */
+  width: calc(var(--cell) * (var(--width) - 0.1));
+  height: calc(var(--cell) * (var(--height) - 0.1));
+  margin-inline-end: calc(var(--cell) * 0.1);
+  mask:
+    linear-gradient(to right, var(--cut)) 0 0 / var(--cell) var(--cell),
+    linear-gradient(to bottom, var(--cut)) 0 0 / var(--cell) var(--cell);
+  mask-composite: intersect;
+}
+
+/* A finger needs a larger target. */
+@media (max-width: 47.99rem) {
+  .xila-action[data-size="small"],
+  .xila-footer a:not(.xila-home) {
+    min-height: 2.75rem;
+  }
+
+  .xila-footer a:not(.xila-home) {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .xila-footer nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .xila-footer-line {
+    align-items: center;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .xila-footer-directory {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xila-footer p {
+    max-width: none;
+  }
+}
+
+/*
+ * With forced colours, the browser removes each background. A part that is only
+ * a background needs a colour of the system.
+ */
+@media (forced-colors: active) {
+  [class*="xila-"] [data-tone="strong"],
+  :is(.xila-go, .xila-rows a)::after {
+    background: CanvasText;
+  }
+
+  [class*="xila-"] [data-tone="signal"],
+  .xila-square,
+  .xila-navigation a[aria-current]::after,
+  .xila-menu > nav a[aria-current]::after {
+    background: Highlight;
+  }
+
+  [class*="xila-"] [data-tone="quiet"],
+  .xila-square[data-off] {
+    background: GrayText;
+  }
+
+  [class*="xila-"] [data-tone="free"] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="xila-"],
+  [class*="xila-"] *,
+  [class*="xila-"]::before,
+  [class*="xila-"]::after,
+  [class*="xila-"] *::before,
+  [class*="xila-"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .xila-header-tools,
+  .xila-navigation,
+  .xila-footer nav {
+    display: none;
+  }
+}

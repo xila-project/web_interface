@@ -171,11 +171,9 @@
 }
 
 /*
- * The square of the logo marks the active view, on the line below the views.
- * `navigation` has links, and `tabs` has parts of one page. Vertical tabs keep
- * the line of shadcn/ui.
+ * The square of the logo marks the active tab, on the line below the tabs, as
+ * in `xila-navigation`. Vertical tabs keep the line of shadcn/ui.
  */
-[data-slot="navigation"],
 [data-slot="tabs-list"][data-variant="line"][data-orientation="horizontal"] {
   display: flex;
   flex-wrap: wrap;
@@ -184,7 +182,7 @@
   padding: 0;
 }
 
-:is([data-slot="navigation"] a, [data-slot="tabs-trigger"]) {
+[data-slot="tabs-trigger"] {
   position: relative;
   display: inline-flex;
   flex: none;
@@ -194,24 +192,18 @@
   color: var(--muted-foreground);
   font-size: 0.875rem;
   font-weight: 500;
-  text-decoration: none;
 }
 
-[data-slot="navigation"] a,
 [data-slot="tabs-list"][data-variant="line"][data-orientation="horizontal"]
   [data-slot="tabs-trigger"] {
   height: 3rem;
   padding: 0;
 }
 
-:is(
-  [data-slot="navigation"] a:is(:hover, [aria-current]),
-  [data-slot="tabs-trigger"]:is(:hover, [data-active])
-) {
+[data-slot="tabs-trigger"]:is(:hover, [data-active]) {
   color: var(--foreground);
 }
 
-[data-slot="navigation"] a[aria-current]::after,
 [data-slot="tabs-trigger"][data-orientation="horizontal"]::after {
   content: "";
   position: absolute;
@@ -336,75 +328,6 @@
   transition: width var(--xila-duration) var(--xila-ease);
 }
 
-[data-slot="proportional-bar"] {
-  display: flex;
-  gap: 2px;
-  width: 100%;
-  height: 1.5rem;
-  overflow: hidden;
-  border-radius: 2px;
-}
-
-[data-slot="proportional-bar"] > * {
-  flex-basis: 0;
-  min-width: 1px;
-}
-
-[data-slot="proportional-bar-legend"] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-  color: var(--muted-foreground);
-  font-size: 0.8125rem;
-  list-style: none;
-}
-
-/* Two names: a rule of the page for each `li` of a text must not win. */
-[data-slot="proportional-bar-legend"]
-  [data-slot="proportional-bar-legend-entry"] {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: inherit;
-}
-
-[data-slot="proportional-bar-legend"] [data-tone] {
-  width: 8px;
-  height: 8px;
-  border-radius: 1px;
-}
-
-[data-slot="proportional-bar-legend-value"] {
-  color: var(--foreground);
-  font-family: var(--xila-font-mono);
-  font-size: 0.75rem;
-}
-
-[data-tone="signal"] {
-  background: var(--xila-signal);
-}
-
-[data-tone="strong"] {
-  background: var(--xila-part-strong);
-}
-
-[data-tone="quiet"] {
-  background: var(--xila-part-quiet);
-}
-
-[data-tone="free"] {
-  background: var(--xila-part-free);
-  box-shadow: inset 0 0 0 1px var(--xila-input);
-}
-
-[data-slot="logo"] {
-  display: block;
-  width: auto;
-  height: 1.375rem;
-  fill: currentColor;
-}
-
 /* A finger needs a larger target. */
 @media (max-width: 40rem) {
   :is(.group\/button, [data-slot="input"], [data-slot="select-trigger"]) {
@@ -429,27 +352,19 @@
  * part that is only a background needs a colour of the system.
  */
 @media (forced-colors: active) {
-  [data-slot="radio-group-indicator"] > span,
-  [data-tone="strong"] {
+  [data-slot="radio-group-indicator"] > span {
     background: CanvasText;
   }
 
-  [data-slot="progress-indicator"],
-  [data-tone="signal"] {
+  [data-slot="progress-indicator"] {
     background: Highlight;
   }
 
-  [data-slot="navigation"] a[aria-current]::after,
   [data-slot="tabs-trigger"]::after {
     background: Highlight !important;
   }
 
-  [data-tone="quiet"] {
-    background: GrayText;
-  }
-
-  [data-slot="progress-track"],
-  [data-tone="free"] {
+  [data-slot="progress-track"] {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
