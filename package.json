@@ -1,0 +1,78 @@
+{
+  "name": "xila-web-interface",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The common look and the components of the web pages of Xila",
+  "license": "Apache-2.0",
+  "repository": "github:xila-project/web_interface",
+  "type": "module",
+  "files": [
+    "NOTICE",
+    "dist",
+    "src/fonts",
+    "src/styles/fonts.css",
+    "src/styles/values.css",
+    "src/theme.js",
+    "src/ui/LICENSE.txt"
+  ],
+  "sideEffects": [
+    "*.css",
+    "./src/theme.js"
+  ],
+  "imports": {
+    "#ui/*": {
+      "source": "./src/ui/*.tsx",
+      "default": "./dist/ui/*.js"
+    }
+  },
+  "exports": {
+    "./ui/*": "./dist/ui/*.js",
+    "./parts/*": "./dist/parts/*.js",
+    "./style.css": "./dist/style.css",
+    "./values.css": "./src/styles/values.css",
+    "./fonts.css": "./src/styles/fonts.css",
+    "./theme.js": "./src/theme.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "make": "node scripts/make.ts",
+    "page": "vite page",
+    "pages": "vite build page && astro build --root tests/projects/astro",
+    "update:components": "shadcn add --yes --overwrite $(ls src/ui | sed -n 's/\\.tsx$//p')",
+    "format": "prettier --write .",
+    "check:format": "prettier --check .",
+    "check:types": "tsc --noEmit",
+    "test:browser": "playwright test",
+    "test:installation": "node tests/installation/run.ts"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.10.0",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
+    "lucide-react": "1.94.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/react": "7.1.10",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/cli": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "astro": "7.5.3",
+    "prettier": "3.10.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shadcn": "4.24.1",
+    "tailwindcss": "4.3.5",
+    "tw-animate-css": "1.5.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}

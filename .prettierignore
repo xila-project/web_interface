@@ -1,0 +1,8 @@
+# The files of the shadcn command stay as it writes them.
+src/ui/
+dist/
+.astro/
+package-lock.json
+test-results/
+playwright-report/
+LICENSE

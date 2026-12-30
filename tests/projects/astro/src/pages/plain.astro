@@ -1,0 +1,78 @@
+---
+import "../page.css";
+
+import { Logo } from "xila-web-interface/parts/logo";
+import {
+  ProportionalBar,
+  ProportionalBarLegend,
+} from "xila-web-interface/parts/proportional_bar";
+import { Button, buttonVariants } from "xila-web-interface/ui/button";
+import { Input } from "xila-web-interface/ui/input";
+import { Label } from "xila-web-interface/ui/label";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "xila-web-interface/ui/table";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- No script at all, and `style` attributes only for the proportional bar. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width" />
+    <title>Simple parts without a script</title>
+  </head>
+  <body>
+    <header>
+      <a href="/plain/" aria-label="Xila"><Logo /></a>
+      <nav data-slot="navigation" aria-label="Pages">
+        <a href="/plain/" aria-current="page">Plain</a>
+        <a href="/island/">Island</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Simple parts</h1>
+      <a class={buttonVariants()} href="/island/">Open the island</a>
+      <form action="/plain/">
+        <Label htmlFor="search">Search</Label>
+        <Input id="search" name="search" type="search" />
+        <Button type="submit" variant="outline">Search</Button>
+      </form>
+      <Table aria-label="Sizes">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Part</TableHead>
+            <TableHead>Size</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>Firmware</TableCell>
+            <TableCell>3 MiB</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+      <ProportionalBar
+        parts={[
+          { name: "firmware", share: 3, tone: "strong" },
+          { name: "free", share: 1, tone: "free" },
+        ]}
+      />
+      <ProportionalBarLegend
+        entries={[
+          { name: "Firmware", value: "3 MiB", tone: "strong" },
+          { name: "Free", value: "1 MiB", tone: "free" },
+        ]}
+      />
+    </main>
+  </body>
+</html>

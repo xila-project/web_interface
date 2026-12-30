@@ -1,0 +1,46 @@
+name: Check
+
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: "Setup | Checkout sources"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Setup | Activate mise"
+        uses: jdx/mise-action@8418fedb1110381a0d3ba51a7a415d7c1b884550 # v5.2.2
+        with:
+          version: "2026.12.0"
+      - name: "Setup | Locked dependencies"
+        run: mise run dependencies:install
+      - name: "Lint | Format"
+        run: mise run ci:format
+      - name: "Lint | Types"
+        run: mise run ci:types
+      - name: "Lint | GitHub Actions"
+        run: mise run ci:lint-workflows
+      - name: "Validate | Package"
+        run: mise run ci:package
+      - name: "Build | Page"
+        run: mise run build
+      - name: "Setup | Chromium of Playwright"
+        run: mise exec -- npx playwright install chromium --only-shell
+      - name: "Test | Page in the browser"
+        run: mise run ci:browser-tests
+      - name: "Test | Installation"
+        run: mise run ci:installation

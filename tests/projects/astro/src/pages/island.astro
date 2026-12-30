@@ -1,0 +1,29 @@
+---
+import "../page.css";
+
+import { ThemeButton } from "xila-web-interface/parts/theme_button";
+import selectedTheme from "xila-web-interface/theme.js?raw";
+
+import { TimeZone } from "../components/time_zone.tsx";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" href="data:," />
+    <title>Interactive parts as islands</title>
+    <script is:inline set:html={selectedTheme} />
+  </head>
+  <body>
+    <main>
+      <h1>Interactive parts</h1>
+      <ThemeButton
+        client:load
+        labels={{ light: "Use the light theme", dark: "Use the dark theme" }}
+      />
+      <TimeZone client:load />
+    </main>
+  </body>
+</html>
