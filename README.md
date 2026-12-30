@@ -58,7 +58,13 @@ import { PolicyProvider } from "xila-web-interface/parts/policy_provider";
 
 ### Theme
 
-A page follows the system. `data-theme="light"` or `data-theme="dark"` on `<html>` selects a theme. `ThemeButton` sets it and keeps the selection under `theme` in the local storage. `xila-web-interface/theme.js` reads it. It must run in the `<head>`, before the browser draws the page. Vite gives its address with `?url`, and Astro can write it into the page:
+A page follows the system. `data-theme="light"` or `data-theme="dark"` on `<html>` selects a theme. `ThemeButton` sets it and keeps the selection under `theme` in the local storage. `xila-web-interface/theme.js` reads it. It must run in the `<head>`, before the browser draws the page. With Vite, put a copy or a link in `public/` and load it without `type="module"`, as [`page/index.html`](page/index.html) does. An import with `?url` is too late: a module runs after the page is on the screen.
+
+```html
+<script src="/theme.js"></script>
+```
+
+Astro can write it into the page:
 
 ```astro
 ---
