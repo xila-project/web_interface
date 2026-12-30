@@ -78,6 +78,48 @@ test("the fonts and the colours are the ones of the shared values", async ({
   expect(fonts.sort()).toEqual(["Geist Mono", "Montserrat"]);
 });
 
+test("a button that erases is strong, and weak when it is not available", async ({
+  page,
+}) => {
+  const button = page.getByRole("button", { name: "Erase and install" });
+  for (const [colorScheme, danger, text, muted] of [
+    ["light", "rgb(179, 38, 30)", "rgb(255, 255, 255)", "rgb(245, 244, 240)"],
+    ["dark", "rgb(255, 138, 128)", "rgb(16, 17, 18)", "rgb(28, 30, 32)"],
+  ] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    const [enabled, disabled] = [button.first(), button.last()];
+    await expect(enabled).toHaveCSS("background-color", danger);
+    await expect(enabled).toHaveCSS("color", text);
+    await expect(disabled).toHaveCSS("background-color", muted);
+    await enabled.hover();
+    await expect(enabled).not.toHaveCSS("background-color", danger);
+    // A button that works does not react to the pointer.
+    await enabled.evaluate((at) => at.setAttribute("aria-disabled", "true"));
+    await expect(enabled).toHaveCSS("background-color", muted);
+    await enabled.evaluate((at) => at.removeAttribute("aria-disabled"));
+    await checkView(page, { widths: [1024] });
+    await page.mouse.move(0, 0);
+  }
+});
+
+test("a large button has the size of the main action", async ({ page }) => {
+  const button = page.getByRole("button", { name: "Update the firmware" });
+  const action = page.locator(".xila-action:not([data-size])").first();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const at of [button, action]) {
+      expect((await at.boundingBox())?.height).toBe(48);
+      expect(await styleOf(at, "font-size")).toBe("15px");
+      expect(await styleOf(at, "padding-left")).toBe("22px");
+    }
+  }
+  // Large text on a phone: the name has two lines.
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+  const { x = 0, width = 0 } = (await button.boundingBox()) ?? {};
+  expect(x + width).toBeLessThanOrEqual(320);
+});
+
 test("the theme button selects a theme and keeps it", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   const outline = page.getByRole("button", { name: "Remove" }).first();

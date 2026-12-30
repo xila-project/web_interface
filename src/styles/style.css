@@ -123,6 +123,34 @@
   background: var(--muted);
 }
 
+/*
+ * A button that erases something is as strong as the main button. When the
+ * pointer is on it, the text keeps its contrast.
+ */
+.group\/button.text-destructive {
+  background: var(--xila-danger);
+  color: var(--background);
+}
+
+.group\/button.text-destructive:hover:not([aria-disabled="true"]) {
+  background: color-mix(in oklab, var(--xila-danger) 86%, var(--foreground));
+}
+
+/*
+ * The large size is the one of `xila-action`, for the main action of a view. A
+ * long name, or a large text on a phone, has more than one line.
+ */
+.group\/button.h-10 {
+  height: auto !important;
+  min-height: 3rem;
+  padding: 0.5rem 1.375rem;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+  white-space: normal;
+  flex-shrink: 1;
+}
+
 /* A button that works stays in the order of the keyboard with aria-disabled. */
 .group\/button:is(:disabled, [aria-disabled="true"]) {
   border-color: var(--border);

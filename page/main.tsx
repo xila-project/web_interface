@@ -105,6 +105,18 @@ function Buttons() {
         <Button variant="link">Show the log</Button>
       </div>
       <div className="row">
+        <Button size="lg">Update the firmware</Button>
+        <Button size="lg" variant="outline">
+          Cancel
+        </Button>
+        <Button size="lg" variant="destructive">
+          Erase and install
+        </Button>
+        <Button size="lg" variant="destructive" disabled>
+          Erase and install
+        </Button>
+      </div>
+      <div className="row">
         <Button size="sm">Update</Button>
         <Button size="sm" variant="outline">
           Remove
