@@ -21,28 +21,35 @@ const astroPort = (process.env["XILA_TEST_ASTRO_PORT"] ??= String(
   await freePort(),
 ));
 const chromium = process.env["XILA_CHROMIUM_PATH"];
+const browsers = [
+  {
+    name: "chromium",
+    use: {
+      ...devices["Desktop Chrome"],
+      ...(chromium && { launchOptions: { executablePath: chromium } }),
+    },
+  },
+  { name: "firefox", use: devices["Desktop Firefox"] },
+  { name: "webkit", use: devices["Desktop Safari"] },
+];
 
 export default defineConfig({
   testDir: "tests/browser",
   fullyParallel: true,
   forbidOnly: process.env["CI"] !== undefined,
   reporter: "list",
-  use: {
-    ...devices["Desktop Chrome"],
-    ...(chromium && { launchOptions: { executablePath: chromium } }),
-  },
-  projects: [
+  projects: browsers.flatMap(({ name, use }) => [
     {
-      name: "page",
+      name: `page, ${name}`,
       testIgnore: "astro.test.ts",
-      use: { baseURL: `http://127.0.0.1:${pagePort}/` },
+      use: { ...use, baseURL: `http://127.0.0.1:${pagePort}/` },
     },
     {
-      name: "astro",
+      name: `astro, ${name}`,
       testMatch: "astro.test.ts",
-      use: { baseURL: `http://127.0.0.1:${astroPort}/` },
+      use: { ...use, baseURL: `http://127.0.0.1:${astroPort}/` },
     },
-  ],
+  ]),
   webServer: [
     {
       command: `npx vite preview page --host 127.0.0.1 --strictPort --port ${pagePort}`,

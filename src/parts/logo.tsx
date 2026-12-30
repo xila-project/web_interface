@@ -1,7 +1,7 @@
 /** The square and the name of Xila, in the colour of the text. A link around it needs a name. */
 export function Logo() {
   return (
-    <svg data-slot="logo" viewBox="0 0 177.28 64" aria-hidden="true">
+    <svg className="xila-logo" viewBox="0 0 177.28 64" aria-hidden="true">
       <g transform="scale(0.10365)">
         <rect height="118.02" rx="4.4" width="118.02" x="249.72" y="249.72" />
         <path d="M374.18,403.63h-36.85v66.01c0,6.66,2.65,13.05,7.36,17.76l122.69,122.69c4.71,4.71,11.1,7.36,17.76,7.36h107.18c13.87,0,25.12-11.25,25.12-25.12v-107.21c0-6.66-2.65-13.05-7.36-17.76l-122.67-122.67c-4.71-4.71-11.1-7.36-17.76-7.36h-66.01v36.85c0,16.2-13.25,29.45-29.45,29.45Z" />

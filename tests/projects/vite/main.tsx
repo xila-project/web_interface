@@ -1,5 +1,6 @@
 import "xila-web-interface/fonts.css";
 import "xila-web-interface/style.css";
+import "xila-web-interface/parts.css";
 
 import { createRoot } from "react-dom/client";
 import { ThemeButton } from "xila-web-interface/parts/theme_button";

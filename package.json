@@ -10,14 +10,15 @@
     "NOTICE",
     "dist",
     "src/fonts",
+    "src/page.js",
     "src/styles/fonts.css",
+    "src/styles/parts.css",
     "src/styles/values.css",
-    "src/theme.js",
     "src/ui/LICENSE.txt"
   ],
   "sideEffects": [
     "*.css",
-    "./src/theme.js"
+    "./src/page.js"
   ],
   "imports": {
     "#ui/*": {
@@ -30,8 +31,9 @@
     "./parts/*": "./dist/parts/*.js",
     "./style.css": "./dist/style.css",
     "./values.css": "./src/styles/values.css",
+    "./parts.css": "./src/styles/parts.css",
     "./fonts.css": "./src/styles/fonts.css",
-    "./theme.js": "./src/theme.js"
+    "./page.js": "./src/page.js"
   },
   "engines": {
     "node": ">=24"

@@ -1,7 +1,8 @@
 ---
 import "../page.css";
 
-import { Logo } from "xila-web-interface/parts/logo";
+import { SiteFooter } from "xila-web-interface/parts/footer";
+import { SiteHeader } from "xila-web-interface/parts/header";
 import {
   ProportionalBar,
   ProportionalBarLegend,
@@ -26,18 +27,26 @@ import {
     <!-- No script at all, and `style` attributes only for the proportional bar. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'"
+      content="default-src 'none'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src data:"
     />
     <meta name="viewport" content="width=device-width" />
+    <link rel="icon" href="data:," />
     <title>Simple parts without a script</title>
   </head>
   <body>
     <header>
-      <a href="/plain/" aria-label="Xila"><Logo /></a>
-      <nav data-slot="navigation" aria-label="Pages">
-        <a href="/plain/" aria-current="page">Plain</a>
-        <a href="/island/">Island</a>
-      </nav>
+      <SiteHeader
+        home={{ href: "/plain/", label: "Xila" }}
+        links={[
+          { label: "Plain", href: "/plain/", current: "page" },
+          { label: "Island", href: "/island/" },
+        ]}
+        labels={{ navigation: "Pages", menu: "Menu", close: "Close the menu" }}
+      >
+        <a class="xila-menu-item" href="#content">Content</a>
+        <a slot="tools" class="xila-menu-item" href="#source">Source</a>
+        <a slot="menu" class="xila-menu-item" href="#source">Source</a>
+      </SiteHeader>
     </header>
     <main>
       <h1>Simple parts</h1>
@@ -74,5 +83,17 @@ import {
         ]}
       />
     </main>
+    <SiteFooter
+      directory={{
+        home: { href: "/plain/", label: "Xila home" },
+        sentence: "An operating system for microcontrollers",
+        label: "Site directory",
+        lists: [
+          { name: "Pages", links: [{ label: "Island", href: "/island/" }] },
+        ],
+      }}
+    >
+      <a href="#license">License</a>
+    </SiteFooter>
   </body>
 </html>

@@ -1,5 +1,6 @@
 @import "xila-web-interface/fonts.css";
 @import "xila-web-interface/style.css";
+@import "xila-web-interface/parts.css";
 
 /* The package gives no style to a page. */
 body {

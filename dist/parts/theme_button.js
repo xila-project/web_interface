@@ -1,40 +1,9 @@
-"use client";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useSyncExternalStore } from "react";
-import { Button } from "#ui/button";
-const systemScheme = () => matchMedia("(prefers-color-scheme: dark)");
-/** The theme that the page shows: the selected theme, or the theme of the system. */
-function currentTheme() {
-    const selected = document.documentElement.dataset["theme"];
-    if (selected === "light" || selected === "dark")
-        return selected;
-    return systemScheme().matches ? "dark" : "light";
-}
-function subscribe(onChange) {
-    const scheme = systemScheme();
-    const observer = new MutationObserver(onChange);
-    scheme.addEventListener("change", onChange);
-    observer.observe(document.documentElement, {
-        attributeFilter: ["data-theme"],
-    });
-    return () => {
-        scheme.removeEventListener("change", onChange);
-        observer.disconnect();
-    };
-}
-/** Shows a theme and keeps it for the next visit. */
-function select(theme) {
-    document.documentElement.dataset["theme"] = theme;
-    try {
-        localStorage.setItem("theme", theme);
-    }
-    catch {
-        // A frame with a sandbox has no store.
-    }
-}
-/** Changes between the light and the dark theme. */
-export function ThemeButton({ labels, className, }) {
-    const theme = useSyncExternalStore(subscribe, currentTheme, () => "light");
-    const other = theme === "dark" ? "light" : "dark";
-    return (_jsx(Button, { variant: "ghost", size: "icon", className: className, "aria-label": labels[other], title: labels[other], onClick: () => select(other), children: _jsxs("svg", { width: "18", height: "18", viewBox: "0 0 20 20", "aria-hidden": "true", children: [_jsx("circle", { cx: "10", cy: "10", r: "7.25", fill: "none", stroke: "currentColor", strokeWidth: "1.5" }), _jsx("path", { d: "M10 2.75a7.25 7.25 0 0 1 0 14.5z", fill: "currentColor" })] }) }));
+/**
+ * Changes between the light and the dark theme. `page.js` does the work, so the
+ * button also works in plain HTML. It has both names, and the style sheet shows
+ * the one that fits the present theme.
+ */
+export function ThemeButton({ labels, showLabel = false, }) {
+    return (_jsx("button", { type: "button", className: showLabel ? "xila-menu-item" : "xila-icon-button", "data-xila-theme": true, children: ["dark", "light"].map((theme) => (_jsxs("span", { "data-select": theme, title: showLabel ? undefined : labels[theme], children: [_jsxs("svg", { width: "18", height: "18", viewBox: "0 0 20 20", "aria-hidden": "true", children: [_jsx("circle", { cx: "10", cy: "10", r: "7.25", fill: "none", stroke: "currentColor", strokeWidth: "1.5" }), _jsx("path", { d: "M10 2.75a7.25 7.25 0 0 1 0 14.5z", fill: "currentColor" })] }), _jsx("span", { className: showLabel ? undefined : "xila-hidden", children: labels[theme] })] }, theme))) }));
 }

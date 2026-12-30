@@ -1,13 +1,11 @@
 import { ChevronDownIcon } from "lucide-react";
-import { StrictMode, useState, type ReactNode } from "react";
+import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Logo } from "xila-web-interface/parts/logo";
 import { PolicyProvider } from "xila-web-interface/parts/policy_provider";
 import {
   ProportionalBar,
   ProportionalBarLegend,
 } from "xila-web-interface/parts/proportional_bar";
-import { ThemeButton } from "xila-web-interface/parts/theme_button";
 import { Button, buttonVariants } from "xila-web-interface/ui/button";
 import { Checkbox } from "xila-web-interface/ui/checkbox";
 import {
@@ -61,6 +59,9 @@ import {
   TabsTrigger,
 } from "xila-web-interface/ui/tabs";
 
+import { Footer, Header, PlainParts } from "./plain_parts.tsx";
+import { Section } from "./section.tsx";
+
 const ZONES = [
   "Africa/Abidjan",
   "Africa/Cairo",
@@ -93,15 +94,6 @@ const VIEWS = [
   "Firmware",
 ];
 const BOARDS = ["WT32-SC01", "WT32-SC01 Plus", "Arduino Nano 33 BLE"];
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section aria-label={title}>
-      <h2>{title}</h2>
-      <div className="stack">{children}</div>
-    </section>
-  );
-}
 
 function Buttons() {
   return (
@@ -376,27 +368,7 @@ function Systems() {
 function Page() {
   return (
     <>
-      <header>
-        <div className="wrap">
-          <a className="home" href="#home" aria-label="Xila">
-            <Logo />
-          </a>
-          <nav data-slot="navigation" aria-label="Views">
-            <a href="#components" aria-current="page">
-              Components
-            </a>
-            <a href="#applications">Applications</a>
-            <a href="#settings">Settings</a>
-          </nav>
-          <ThemeButton
-            className="theme"
-            labels={{
-              light: "Use the light theme",
-              dark: "Use the dark theme",
-            }}
-          />
-        </div>
-      </header>
+      <Header />
       <main className="wrap">
         <h1>Components</h1>
         <Buttons />
@@ -407,7 +379,9 @@ function Page() {
         <FirmwareUpdate />
         <Storage />
         <Systems />
+        <PlainParts />
       </main>
+      <Footer />
     </>
   );
 }

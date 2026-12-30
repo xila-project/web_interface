@@ -12,7 +12,7 @@ export interface Part {
 export function ProportionalBar({ parts }: { parts: readonly Part[] }) {
   return (
     // A screen reader reads the legend.
-    <div data-slot="proportional-bar" aria-hidden="true">
+    <div className="xila-bar" aria-hidden="true">
       {parts.map(({ name, share, tone }) => (
         <span key={name} data-tone={tone} style={{ flexGrow: share }} />
       ))}
@@ -33,14 +33,11 @@ export function ProportionalBarLegend({
   entries: readonly LegendEntry[];
 }) {
   return (
-    <ul data-slot="proportional-bar-legend">
+    <ul className="xila-bar-legend">
       {entries.map(({ name, value, tone }) => (
-        <li key={name} data-slot="proportional-bar-legend-entry">
+        <li key={name}>
           <span data-tone={tone} aria-hidden="true" />
-          {name}{" "}
-          {value !== undefined && (
-            <span data-slot="proportional-bar-legend-value">{value}</span>
-          )}
+          {name} {value !== undefined && <span>{value}</span>}
         </li>
       ))}
     </ul>
