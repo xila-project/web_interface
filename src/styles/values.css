@@ -1,0 +1,57 @@
+/*
+ * The shared values of the web pages of Xila. The names without the prefix
+ * `xila` are the ones of shadcn/ui. Its other names are only in `style.css`,
+ * because a page can have its own `--accent`, as Starlight themes do. A page
+ * without `data-theme` follows the system.
+ */
+:root {
+  color-scheme: light dark;
+
+  --background: light-dark(#ffffff, #101112);
+  --foreground: light-dark(#131415, #f7f7f5);
+  --muted: light-dark(#f5f4f0, #1c1e20);
+  --muted-foreground: light-dark(#545658, #b8b9bb);
+  --border: color-mix(in oklab, var(--foreground) 11%, var(--background));
+
+  /* The line of a control has a contrast of at least 3 with the page. */
+  --xila-input: light-dark(#8e9093, #6c6f73);
+  --xila-popover: light-dark(#ffffff, #181a1c);
+
+  /* Only for a part that is active or that changes. Not for text. */
+  --xila-signal: light-dark(#e64b20, #ff7044);
+  --xila-signal-text: light-dark(#ac3010, #ff8059);
+  --xila-passed: light-dark(#15803d, #3ecf8e);
+  --xila-danger: light-dark(#b3261e, #ff8a80);
+
+  /* The parts of a proportional bar. */
+  --xila-part-strong: light-dark(#54565a, #a6a8ab);
+  --xila-part-quiet: light-dark(#a9aaac, #5d6064);
+  --xila-part-free: light-dark(#ecebe6, #26282a);
+
+  --xila-font: "Montserrat", Arial, Helvetica, sans-serif;
+  --xila-font-mono:
+    "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --xila-text-lead: 1.125rem;
+  --xila-text-small: 0.875rem;
+  --xila-text-label: 0.8125rem;
+
+  --xila-radius-control: 4px;
+  --xila-radius-large: 8px;
+
+  --xila-duration: 180ms;
+  --xila-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --xila-text-lead: 1.25rem;
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
