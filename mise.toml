@@ -1,0 +1,58 @@
+# Tasks and pinned tools of the web interface. The versions follow
+# mise/shared.toml of xila-project/workspace.
+[vars]
+node_version = "24.22.0"
+actionlint_version = "1.7.7"
+shellcheck_version = "0.11.0"
+
+[tools]
+node = "{{ vars.node_version }}"
+
+[tasks."dependencies:install"]
+description = "Install the locked dependencies without their installation scripts"
+run = "npm ci"
+
+[tasks.development]
+description = "Make dist/ and start the development server of the component page"
+run = ["npm run make", "npm run page"]
+
+[tasks."components:update"]
+description = "Replace the files of shadcn/ui with their present version. Then read the difference"
+run = "npm run update:components"
+
+[tasks.package]
+description = "Make dist/, which is in Git"
+run = "npm run make"
+
+[tasks.build]
+description = "Build the component page and the Astro project of the tests"
+run = "npm run pages"
+
+[tasks."ci:format"]
+description = "Check the format of each file"
+run = "npm run check:format"
+
+[tasks."ci:types"]
+description = "Check the types"
+run = "npm run check:types"
+
+[tasks."ci:package"]
+description = "Make dist/ again and compare it with the one in Git"
+run = [
+  "npm run make",
+  "git status --short dist && test -z \"$(git status --short dist)\"",
+]
+
+[tasks."ci:browser-tests"]
+description = "Test the built pages in Chromium. XILA_CHROMIUM_PATH selects an installed browser"
+run = "npm run test:browser"
+
+[tasks."ci:installation"]
+description = "Install the last commit into a Vite and an Astro project, and build them"
+run = "npm run test:installation"
+
+[tasks."ci:lint-workflows"]
+description = "Run actionlint with ShellCheck"
+tools."aqua:rhysd/actionlint" = "{{ vars.actionlint_version }}"
+tools."aqua:koalaman/shellcheck" = "{{ vars.shellcheck_version }}"
+run = "actionlint"

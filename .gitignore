@@ -1,0 +1,7 @@
+node_modules
+.astro/
+.mise/
+/page/dist/
+/tests/projects/astro/dist/
+test-results/
+playwright-report/
