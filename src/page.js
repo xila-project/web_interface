@@ -48,6 +48,11 @@
       document.getElementById(at.getAttribute("commandfor")).showModal();
   });
 
+  // The Back button of the browser can show another view of the same page.
+  addEventListener("popstate", () =>
+    document.querySelector(".xila-menu[open]")?.close(),
+  );
+
   // A header that becomes wide has no menu button, so the menu closes.
   addEventListener("resize", () => {
     const menu = document.querySelector(".xila-menu[open]");

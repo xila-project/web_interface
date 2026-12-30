@@ -45,11 +45,12 @@ test("the menu closes when the header becomes wide", async ({ page }) => {
 test("a link that opens in another tab keeps the menu", async ({ page }) => {
   await page.goto("/");
   await openMenu(page);
-  // The event only: a real click would open a tab.
+  // The event only: a real click would open a tab. Without an address, because
+  // WebKit follows the link in the same tab, also after preventDefault.
   await menuOf(page)
     .getByRole("link", { name: "Packages" })
     .evaluate((link) => {
-      link.addEventListener("click", (event) => event.preventDefault());
+      link.removeAttribute("href");
       link.dispatchEvent(
         new MouseEvent("click", { bubbles: true, ctrlKey: true }),
       );
@@ -77,6 +78,16 @@ test("the menu closes with its button, Escape and a link", async ({ page }) => {
   await menuOf(page).getByRole("link", { name: "Packages" }).click();
   await expect(menuOf(page)).toBeHidden();
   await expect(page).toHaveURL(/#packages$/);
+});
+
+test("the menu closes with the Back button of the browser", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => (location.hash = "another-view"));
+  await openMenu(page);
+  await page.goBack();
+  await expect(menuOf(page)).toBeHidden();
 });
 
 test("the menu opens in a browser without commands", async ({ page }) => {
