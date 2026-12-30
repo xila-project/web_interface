@@ -123,6 +123,26 @@
   background: var(--muted);
 }
 
+/*
+ * A button that erases something is as strong as the main button. When the
+ * pointer is on it, the text keeps its contrast.
+ */
+.group\/button.text-destructive {
+  background: var(--xila-danger);
+  color: var(--background);
+}
+
+.group\/button.text-destructive:hover {
+  background: color-mix(in oklab, var(--xila-danger) 86%, var(--foreground));
+}
+
+/* The large size is the one of `xila-action`, for the main action of a view. */
+.group\/button.h-10 {
+  min-height: 3rem;
+  padding-inline: 1.375rem;
+  font-size: 0.9375rem;
+}
+
 /* A button that works stays in the order of the keyboard with aria-disabled. */
 .group\/button:is(:disabled, [aria-disabled="true"]) {
   border-color: var(--border);
