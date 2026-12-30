@@ -132,7 +132,7 @@
   color: var(--background);
 }
 
-.group\/button.text-destructive:hover {
+.group\/button.text-destructive:hover:not([aria-disabled="true"]) {
   background: color-mix(in oklab, var(--xila-danger) 86%, var(--foreground));
 }
 
