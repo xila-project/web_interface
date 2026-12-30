@@ -178,7 +178,7 @@ test.describe("keyboard", () => {
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("tab", { name: "macOS" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("tabpanel")).toHaveText(
+    await expect(page.getByRole("tabpanel", { name: "macOS" })).toHaveText(
       "The serial port needs no change.",
     );
 
