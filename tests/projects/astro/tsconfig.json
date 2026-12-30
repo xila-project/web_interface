@@ -1,0 +1,5 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": { "jsx": "react-jsx", "types": ["astro/client"] },
+  "include": ["src"]
+}
