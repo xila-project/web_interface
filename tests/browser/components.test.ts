@@ -109,6 +109,11 @@ test("a large button has the size of the main action", async ({ page }) => {
       expect(await styleOf(at, "padding-left")).toBe("22px");
     }
   }
+  // Large text on a phone: the name has two lines.
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+  const { x = 0, width = 0 } = (await button.boundingBox()) ?? {};
+  expect(x + width).toBeLessThanOrEqual(320);
 });
 
 test("the theme button selects a theme and keeps it", async ({ page }) => {
